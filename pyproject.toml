@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcpyse"
+dynamic = ["version"]
+description = "Turn mixin-based API clients into governed MCP / LLM tools with tiers, approval gating, redaction and audit"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Rowan", email = "brookerowan@gmail.com"}
+]
+keywords = ["msp", "mcp", "llm", "tools", "ai", "agents", "governance", "audit"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+
+dependencies = []
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.2.0; python_version >= '3.10'",
+]
+testing = [
+    "pytest>=7.4.0",
+]
+dev = [
+    "mcpyse[testing,mcp]",
+    "pytest-cov>=4.1.0",
+    "black>=23.7.0",
+    "ruff>=0.4.0",
+    "mypy>=1.5.0",
+    "build>=1.0.0",
+]
+
+[project.scripts]
+mcpyse = "mcpyse.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Ruderali/mcpyse"
+Documentation = "https://github.com/Ruderali/mcpyse/blob/main/docs/api-reference.md"
+Repository = "https://github.com/Ruderali/mcpyse"
+Issues = "https://github.com/Ruderali/mcpyse/issues"
+
+[tool.hatch.version]
+path = "src/mcpyse/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcpyse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4"]
+ignore = ["UP007", "UP045"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/mcpyse"]
