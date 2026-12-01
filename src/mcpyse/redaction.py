@@ -7,7 +7,9 @@ import datetime as _dt
 import enum
 import json
 import re
-from typing import Any, Iterable, Optional, Pattern, Sequence, Tuple
+from collections.abc import Iterable, Sequence
+from re import Pattern
+from typing import Any, Optional, Tuple
 
 REDACTED = "[REDACTED]"
 

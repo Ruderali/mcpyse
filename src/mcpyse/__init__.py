@@ -22,7 +22,7 @@ from mcpyse.exceptions import (
 from mcpyse.export import handle_tool_call, to_anthropic_tools, to_generic_tools, to_openai_tools
 from mcpyse.redaction import DEFAULT_REDACT_KEYS, NoRedaction, Redactor
 from mcpyse.tiers import Tier
-from mcpyse.toolkit import ToolResult, Toolkit, ToolSpec
+from mcpyse.toolkit import Toolkit, ToolResult, ToolSpec
 
 __all__ = [
     "__version__",

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import inspect
 import time
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from mcpyse.approvals import ApprovalBackend, InMemoryApprovalBackend, ProposedAction
 from mcpyse.audit import AuditLog, AuditRecord
@@ -264,7 +265,9 @@ class Toolkit:
         )
         return self._register(func, opts, prefix="", source=getattr(func, "__qualname__", ""))
 
-    def _register(self, func: Callable[..., Any], opts: ToolOptions, prefix: str, source: str) -> ToolSpec:
+    def _register(
+        self, func: Callable[..., Any], opts: ToolOptions, prefix: str, source: str
+    ) -> ToolSpec:
         method_name = getattr(func, "__name__", "tool")
         tool_name = prefix + (opts.name or method_name)
         if tool_name in self._tools:
@@ -368,9 +371,11 @@ class Toolkit:
             return ToolResult(tool=name, outcome="denied", error=msg)
 
         if spec.prepare_only:
-            reason = arguments.pop(REASON_ARG, None) if REASON_ARG not in spec.input_schema.get(
-                "properties", {}
-            ) else None
+            reason = (
+                arguments.pop(REASON_ARG, None)
+                if REASON_ARG not in spec.input_schema.get("properties", {})
+                else None
+            )
             try:
                 self._bind(spec, arguments)
             except ValidationError as exc:

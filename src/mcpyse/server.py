@@ -84,6 +84,7 @@ def build_server(toolkit: Toolkit, *, caller: Optional[str] = "mcp") -> Any:
 
     params = inspect.signature(Server.__init__).parameters
     if "on_list_tools" in params:  # mcp >= 2: handlers are constructor arguments
+
         async def on_list_tools(ctx: Any, params: Any) -> Any:
             return types.ListToolsResult(tools=tool_defs())
 
@@ -91,14 +92,19 @@ def build_server(toolkit: Toolkit, *, caller: Optional[str] = "mcp") -> Any:
             return await run_call(params.name, params.arguments)
 
         async def on_list_resources(ctx: Any, params: Any) -> Any:
-            return types.ListResourcesResult.model_validate(
-                {"resources": [_resource_dict()]}
-            )
+            return types.ListResourcesResult.model_validate({"resources": [_resource_dict()]})
 
         async def on_read_resource(ctx: Any, params: Any) -> Any:
             return types.ReadResourceResult.model_validate(
-                {"contents": [{"uri": METADATA_URI, "mimeType": "application/json",
-                               "text": metadata_text()}]}
+                {
+                    "contents": [
+                        {
+                            "uri": METADATA_URI,
+                            "mimeType": "application/json",
+                            "text": metadata_text(),
+                        }
+                    ]
+                }
             )
 
         return Server(

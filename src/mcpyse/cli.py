@@ -41,8 +41,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     tools = sub.add_parser("tools", help="Print the tool inventory as JSON")
     tools.add_argument("target")
-    tools.add_argument("--format", choices=["generic", "anthropic", "openai", "describe"],
-                       default="describe")
+    tools.add_argument(
+        "--format", choices=["generic", "anthropic", "openai", "describe"], default="describe"
+    )
 
     args = parser.parse_args(argv)
     sys.path.insert(0, "")
