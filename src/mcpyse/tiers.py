@@ -22,7 +22,7 @@ class Tier(IntEnum):
 
     @classmethod
     def parse(cls, value: Union[str, int, Tier]) -> Tier:
-        """Parse ``"read"``, ``"write"``, ``"high_risk"`` (or ``"high-risk"``), an int, or a Tier."""
+        """Parse ``"read"``, ``"write"``, ``"high_risk"``/``"high-risk"``, an int or a Tier."""
         if isinstance(value, Tier):
             return value
         if isinstance(value, int):

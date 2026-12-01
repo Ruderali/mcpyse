@@ -76,7 +76,7 @@ target-version = "py39"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "C4"]
-ignore = ["UP007", "UP045"]
+ignore = ["UP006", "UP007", "UP035", "UP045"]
 
 [tool.mypy]
 python_version = "3.10"

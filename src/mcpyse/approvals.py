@@ -54,7 +54,7 @@ class ProposedAction:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> ProposedAction:
-        known = {f for f in cls.__dataclass_fields__}
+        known = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in data.items() if k in known})
 
 

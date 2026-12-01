@@ -48,7 +48,7 @@ def build_server(toolkit: Toolkit, *, caller: Optional[str] = "mcp") -> Any:
     """
     import anyio
 
-    types, Server = _require_mcp()
+    types, Server = _require_mcp()  # noqa: N806
 
     def tool_defs() -> list:
         return [
