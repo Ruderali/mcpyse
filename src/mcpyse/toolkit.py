@@ -104,13 +104,15 @@ class ToolResult:
 def _iter_mixin_methods(client: Any) -> Iterable[tuple]:
     """Yield ``(mixin_name, method_name, bound_method)`` for public methods on ``*Mixin`` bases.
 
-    Methods decorated with ``@tool`` on any class are included too.
+    Methods decorated with ``@tool`` on any class are included too. When the client has no
+    ``*Mixin`` class at all, falls back to every public method on its classes, so a plain
+    client class works without being restructured.
     """
+    mro = [c for c in type(client).__mro__ if c is not object]
+    fallback = not any(c.__name__.endswith("Mixin") for c in mro)
     seen = set()
-    for cls in type(client).__mro__:
-        if cls is object:
-            continue
-        is_mixin = cls.__name__.endswith("Mixin")
+    for cls in mro:
+        is_mixin = fallback or cls.__name__.endswith("Mixin")
         for attr, raw in vars(cls).items():
             if attr.startswith("_") or attr in seen:
                 continue
@@ -208,6 +210,9 @@ class Toolkit:
         prefix: str = "",
     ) -> List[ToolSpec]:
         """Register a client's ``*Mixin`` methods (and any ``@tool``-decorated methods).
+
+        If the client has no ``*Mixin`` classes, its public methods are discovered instead,
+        with the same include / exclude / config and tier-inference rules.
 
         ``config`` maps a method name (or ``"SomeMixin.method"``) to one of:
 

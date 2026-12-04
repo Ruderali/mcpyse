@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from typing import Dict, List
 
 import pytest
 
@@ -9,6 +10,7 @@ from mcpyse import (
     FileApprovalBackend,
     InMemoryApprovalBackend,
     Tier,
+    Toolkit,
     handle_tool_call,
     to_anthropic_tools,
     to_openai_tools,
@@ -221,3 +223,61 @@ def test_describe_metadata(make_toolkit):
     d = tk.describe()
     assert d["metadata"]["owner"] == "service-desk"
     assert d["max_tier"] == "read"
+
+
+class _PlainClient:
+    """No mixins: public methods should be discovered as a fallback."""
+
+    def __init__(self) -> None:
+        self.deleted: List[int] = []
+
+    def list_widgets(self, limit: int = 10) -> List[Dict[str, object]]:
+        """List widgets."""
+        return [{"id": 1, "token": "abc"}][:limit]
+
+    def update_widget(self, widget_id: int, name: str) -> Dict[str, object]:
+        """Rename a widget."""
+        return {"id": widget_id, "name": name}
+
+    def delete_widget(self, widget_id: int) -> None:
+        """Delete a widget."""
+        self.deleted.append(widget_id)
+
+    def _private(self) -> None:  # never exposed
+        pass
+
+
+def test_plain_client_fallback_discovery():
+    tk = Toolkit(max_tier="high_risk")
+    tk.add_client(_PlainClient(), prefix="w_")
+    tiers = {t.name: t.tier.label for t in tk.tools()}
+    assert tiers == {
+        "w_list_widgets": "read",
+        "w_update_widget": "write",
+        "w_delete_widget": "high_risk",
+    }
+    assert tk.get("w_list_widgets").source == "_PlainClient.list_widgets"
+
+
+def test_plain_client_fallback_respects_rules():
+    client = _PlainClient()
+    tk = Toolkit(max_tier="high_risk")
+    tk.add_client(
+        client,
+        exclude=["update_widget"],
+        config={"delete_widget": "write"},
+    )
+    names = {t.name: t.tier.label for t in tk.tools()}
+    assert names == {"list_widgets": "read", "delete_widget": "write"}
+    assert tk.call("list_widgets").content[0]["token"] == "[REDACTED]"
+    assert tk.call("delete_widget", {"widget_id": 3}).ok
+    assert client.deleted == [3]
+
+    only = Toolkit()
+    only.add_client(_PlainClient(), include=["list_widgets"])
+    assert [t.name for t in only.tools()] == ["list_widgets"]
+
+
+def test_mixin_clients_do_not_use_fallback(client):
+    tk = Toolkit(client, max_tier="high_risk")
+    assert all(t.source.split(".")[0].endswith("Mixin") for t in tk.tools())
