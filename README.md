@@ -155,6 +155,7 @@ itself reads no environment variables.
 
 - [API reference](docs/api-reference.md)
 - [Using mcpyse with AI agents](docs/agents.md)
+- [Recipe: mspcrosswalk lookups as tools](docs/crosswalk.md)
 
 ## License
 
